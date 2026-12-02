@@ -46,15 +46,29 @@ def sha256_file(path):
 
 
 def png_dimensions(data):
-    """Return (width, height) of a PNG from its IHDR chunk, else None."""
+    """Return (width, height) of a PNG from its IHDR chunk, else None.
+
+    A truncated or corrupt header, or zero dimensions, yields None so the
+    caller fails cleanly with exit 5 instead of a struct.error traceback.
+    """
     if len(data) < 24 or data[12:16] != b"IHDR":
         return None
-    width, height = struct.unpack(">II", data[16:24])
+    try:
+        width, height = struct.unpack(">II", data[16:24])
+    except struct.error:
+        return None
+    if width == 0 or height == 0:
+        return None
     return width, height
 
 
 def jpeg_dimensions(data):
-    """Return (width, height) of a JPEG from its first SOF marker, else None."""
+    """Return (width, height) of a JPEG from its first SOF marker, else None.
+
+    Every struct.unpack is bounds-checked first and wrapped in try/except,
+    so a truncated or corrupt file yields None (caller exits 5) instead of
+    a struct.error traceback. Zero dimensions are also rejected (None).
+    """
     index = 2
     while index + 9 < len(data):
         if data[index] != 0xFF:
@@ -63,12 +77,24 @@ def jpeg_dimensions(data):
         marker = data[index + 1]
         if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
                       0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
-            height, width = struct.unpack(">HH", data[index + 5:index + 9])
+            if index + 9 > len(data):
+                return None
+            try:
+                height, width = struct.unpack(">HH", data[index + 5:index + 9])
+            except struct.error:
+                return None
+            if width == 0 or height == 0:
+                return None
             return width, height
         if marker in (0xD8, 0x01) or 0xD0 <= marker <= 0xD9:
             index += 2
             continue
-        segment_length = struct.unpack(">H", data[index + 2:index + 4])[0]
+        if index + 4 > len(data):
+            return None
+        try:
+            segment_length = struct.unpack(">H", data[index + 2:index + 4])[0]
+        except struct.error:
+            return None
         index += 2 + segment_length
     return None
 
