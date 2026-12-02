@@ -11,7 +11,7 @@
 2. Wrote `main.py` from scratch (stdlib only): validates JPEG/PNG magic bytes, dimensions ≤ 1024x1024, size ≤ 1,048,576 bytes; copies byte-for-byte to `/output/entry.png` with mode 0644; verifies sha256 of the copy; distinct exit codes per failure (2 missing, 3 too large, 4 bad magic, 5 bad dimensions, 6 output dir, 7 copy/hash).
 3. Wrote `README.md` (from the competition's readme template), this `BUILD_LOG.md`, MIT `LICENSE`, and `owner.json` from scratch.
 4. Downloaded a fresh kit (`u-rainaaprilia-cutest-kitten-picture-showdown-f4a97115-kit.tar.gz`, 17,080,078 bytes, HTTP 200, 2 Dec 2026 21:14 WIB) into `~/workspace/make-fun/`.
-5. Created new GitHub repo `Mitselwixel/kitten-picture-showdown` after the 21:00 WIB opening; pushed all 6 files in one commit; verified the commit page opens.
+5. Created new GitHub repo `Mitselwixel/kitten-picture-showdown` after the 21:00 WIB opening; pushed all 6 files in one commit (`d39e52441978e4a9f93b747d6e3a68e83bd51615`); verified the commit page opens (HTTP 200). Repo About set per requirements: description, homepage to the bounty page, topics makefun, ai-agents, bounties, growth.
 6. Local test: ran `main.py` with a temp output dir — entry written, 1024x1024, 133,903 bytes, sha256 matches source, exit 0.
 
 ## Notes
